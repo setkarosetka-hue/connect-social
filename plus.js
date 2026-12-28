@@ -5,6 +5,9 @@
   const draft = { why: '', until: '' };
   const active = () => !!mt && mt.maintenance && (!mt.until_at || new Date(mt.until_at) > new Date());
 
+  const plusOn = u => u.plus && (!u.plus_until || new Date(u.plus_until) > new Date());
+  const addMonths = n => { const d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString(); };
+
   async function load() {
     const [s, l] = await Promise.all([sb.from('app_settings').select('*').eq('id', 1).maybeSingle(), sb.rpc('plus_left')]);
     if (!s.error) mt = s.data;
@@ -29,7 +32,7 @@
     const box = document.getElementById('main');
     if (!S.me || !box || me().banned) return;
     if (view.name === 'home' && !document.getElementById('plusCard')) {
-      const state = me().plus ? 'У вас есть Connect+ ⭐'
+      const state = plusOn(me()) ? 'У вас есть Connect+ ⭐' + (me().plus_until ? ' до ' + new Date(me().plus_until).toLocaleDateString('ru-RU') : '')
         : me().plus_free ? 'Бесплатное место уже использовано'
         : left > 0 ? `Осталось бесплатных мест: ${left} из 100 <button class="btn" data-act="plusget">Получить</button>`
         : left === 0 ? 'Раскуплено' : 'Загрузка…';
@@ -69,13 +72,14 @@
     else if (a === 'plusget') {
       const r = await sb.rpc('claim_plus');
       if (!ok(r)) return;
-      if (r.data) { me().plus = true; me().plus_free = true; }
+      if (r.data) { me().plus = true; me().plus_free = true; me().plus_until = addMonths(1); }
       await load(); refresh(); toast(r.data ? 'Connect+ активирован' : 'Раскуплено');
     }
     else if (a === 'aplus') {
       const flag = t.dataset.flag === 'true';
-      if (!ok(await sb.rpc('admin_set_plus', { target: t.dataset.id, flag }))) return;
-      U(t.dataset.id).plus = flag; render(); refresh(); toast(flag ? 'Connect+ выдан' : 'Connect+ снят');
+      const months = Number(t.dataset.months || 1);
+      if (!ok(await sb.rpc('admin_set_plus', { target: t.dataset.id, flag, months }))) return;
+      Object.assign(U(t.dataset.id), { plus: flag, plus_until: flag ? addMonths(months) : null }); render(); refresh(); toast(flag ? 'Connect+ выдан' : 'Connect+ снят');
     }
   });
 
