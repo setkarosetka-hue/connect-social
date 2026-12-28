@@ -14,14 +14,14 @@
 
   function overlay() {
     let o = document.getElementById('mtn');
-    if (!active() || bypass || isAdmin()) { if (o) o.remove(); return; }
+    if (!active() || (bypass && !S.me) || isAdmin()) { if (o) o.remove(); return; }
     if (!o) {
       o = document.createElement('div'); o.id = 'mtn';
       o.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#111;color:#fff;text-align:center';
       document.body.appendChild(o);
     }
     const until = mt.until_at ? 'Окончание: ' + new Date(mt.until_at).toLocaleString('ru-RU') : '';
-    const h = `<div><h2>Технические работы</h2><p>${esc(mt.reason || '')}</p><p>${esc(until)}</p>${S.me ? '' : '<button class="mini" data-act="mtskip">Вход для админов</button>'}</div>`;
+    const h = `<div><h2>Технические работы</h2><p>${esc(mt.reason || '')}</p><p>${esc(until)}</p>${S.me ? '<p>Этот аккаунт не админский. Зайдите после окончания работ.</p><button class="mini" data-act="mtout">Выйти</button>' : '<button class="mini" data-act="mtskip">Вход и регистрация</button>'}</div>`;
     if (o._h !== h) { o._h = h; o.innerHTML = h; }
   }
 
@@ -33,14 +33,14 @@
         : me().plus_free ? 'Бесплатное место уже использовано'
         : left > 0 ? `Осталось бесплатных мест: ${left} из 100 <button class="btn" data-act="plusget">Получить</button>`
         : left === 0 ? 'Раскуплено' : 'Загрузка…';
-      box.insertAdjacentHTML('afterbegin', `<div class="card" id="plusCard"><h4>Connect+</h4><p>${state}</p></div>`);
+      box.insertAdjacentHTML('afterbegin', `<div class="card" id="plusCard" style="padding:18px;margin-bottom:16px"><h4>Connect+</h4><p style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px">${state}</p></div>`);
     }
     if (view.name === 'admin' && isAdmin() && !document.getElementById('mtCard')) {
       const now = active() ? 'Сейчас включены' : 'Сейчас выключены';
-      box.insertAdjacentHTML('afterbegin', `<div class="card" id="mtCard"><h4>Техработы</h4><p>${now}</p>
+      box.insertAdjacentHTML('afterbegin', `<div class="card" id="mtCard" style="padding:18px;margin-bottom:16px"><h4>Техработы</h4><p style="margin:8px 0 12px">${now}</p>
         <div class="ef"><input id="mtWhy" maxlength="300" placeholder="Причина" value="${esc(draft.why)}">
         <label>Время окончания <input id="mtUntil" type="datetime-local" value="${esc(draft.until)}"></label></div>
-        <button class="mini danger" data-act="mton">Включить</button> <button class="mini" data-act="mtoff">Выключить</button></div>`);
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="mini danger" data-act="mton">Включить</button><button class="mini" data-act="mtoff">Выключить</button></div></div>`);
     }
   }
 
@@ -57,6 +57,7 @@
     const t = e.target.closest('[data-act]'); if (!t) return;
     const a = t.dataset.act;
     if (a === 'mtskip') { bypass = true; overlay(); }
+    else if (a === 'mtout') { await sb.auth.signOut(); location.reload(); }
     else if (a === 'mton' || a === 'mtoff') {
       const on = a === 'mton';
       const until = on && draft.until ? new Date(draft.until) : null;
