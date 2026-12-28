@@ -796,6 +796,7 @@ function auModal(id) {
   const items = [b('au-profile', 'Открыть профиль')];
   if (id !== S.me) items.push(b('dm', 'Написать'));
   items.push(b('afolder', 'Переместить в папку'));
+  items.push(b('aplus', u.plus ? 'Снять Connect+' : 'Выдать Connect+', `data-flag="${!u.plus}"`));
   if (canManage(u)) {
     items.push(b('averify', u.verified ? 'Снять галочку' : 'Выдать галочку', `data-flag="${!u.verified}"`));
     items.push(b('apwd', 'Сбросить пароль'));
