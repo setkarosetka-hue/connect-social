@@ -12,6 +12,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const P = {
   home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   explore: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   admin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   dm: '<path d="M22 3L11 14M22 3l-7 19-4-8-8-4z"/>',
@@ -279,7 +280,7 @@ function trending() {
 }
 
 function chrome() {
-  const m = me(), items = [['home', 'Главная'], ['explore', 'Популярное'], ['dm', 'Чаты'], ['profile', 'Профиль']];
+  const m = me(), items = [['home', 'Главная'], ['explore', 'Популярное'], ['dm', 'Чаты'], ['settings', 'Настройки']];
   if (isAdmin()) items.push(['admin', 'Админ']);
   const un = unreadAll();
   const nv = lbl => items.map(([k, l]) => `<button class="nv ${view.name === k && (k !== 'profile' || view.uid === S.me) ? 'on' : ''}" data-go="${k}" aria-label="${l}">${ic(k)}${lbl ? `<span>${l}</span>` : ''}${k === 'dm' && un ? `<i class="dot">${un}</i>` : ''}</button>`).join('');
